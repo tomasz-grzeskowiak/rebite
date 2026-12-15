@@ -1,0 +1,147 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --rb-bg: #fbf5ec;
+  --rb-surface: #ffffff;
+  --rb-ink: #2a1d17;
+  --rb-muted: #6b5a50;
+  --rb-line: #e8dccb;
+  --rb-sand: #f1e3cc;
+  --rb-accent: #c2502e;
+  --rb-accent-ink: #a8401f;
+  --rb-accent-soft: #f6e2d6;
+  --rb-star: #f2a33a;
+  --rb-star-ink: #a8661a;
+  --rb-never: #3a2e29;
+  --rb-never-ink: #f6ece0;
+  --rb-tile: #efe7dd;
+  --rb-shadow: 0 1px 2px rgb(42 29 23 / 0.06), 0 6px 18px rgb(42 29 23 / 0.06);
+  color-scheme: light;
+}
+
+.dark {
+  --rb-bg: #1c1512;
+  --rb-surface: #2a201b;
+  --rb-ink: #f6ece0;
+  --rb-muted: #c9b8a8;
+  --rb-line: #3d302a;
+  --rb-sand: #4a3a2c;
+  --rb-accent: #c2502e;
+  --rb-accent-ink: #f08a68;
+  --rb-accent-soft: #3e2620;
+  --rb-star: #f2a33a;
+  --rb-star-ink: #f2a33a;
+  --rb-never: #f6ece0;
+  --rb-never-ink: #1c1512;
+  --rb-tile: #33271f;
+  --rb-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--rb-bg);
+  --color-surface: var(--rb-surface);
+  --color-ink: var(--rb-ink);
+  --color-muted: var(--rb-muted);
+  --color-line: var(--rb-line);
+  --color-sand: var(--rb-sand);
+  --color-accent: var(--rb-accent);
+  --color-accent-ink: var(--rb-accent-ink);
+  --color-accent-soft: var(--rb-accent-soft);
+  --color-star: var(--rb-star);
+  --color-star-ink: var(--rb-star-ink);
+  --color-never: var(--rb-never);
+  --color-never-ink: var(--rb-never-ink);
+  --color-tile: var(--rb-tile);
+  --shadow-card: var(--rb-shadow);
+  --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--rb-bg);
+    color: var(--rb-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply min-h-dvh font-sans antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--rb-accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility condensed {
+  font-stretch: 75%;
+}
+
+@keyframes rb-pop {
+  0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+  60% { transform: scale(1.08) rotate(3deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); }
+}
+@keyframes rb-up {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes rb-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.rb-pop { animation: rb-pop 0.55s cubic-bezier(0.2, 0.8, 0.3, 1.2) both; }
+.rb-up { animation: rb-up 0.3s ease-out both; }
+.rb-fade { animation: rb-fade 0.2s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-pop, .rb-up, .rb-fade { animation: none; }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Drifting food doodles (from the v2 graphics pack). Sits behind the content of
+   whatever it is put on; the content needs no extra styling. */
+.rb-food-bg {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.rb-food-bg::before,
+.rb-food-bg::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.rb-food-bg::before {
+  inset: -320px;
+  background: url('./assets/floating-food-pattern.svg') repeat;
+  background-size: 320px 320px;
+  animation: rb-float 40s linear infinite;
+}
+.rb-food-bg::after {
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 10% 110%, rgb(242 163 58 / 0.28), transparent 56%),
+    radial-gradient(ellipse at 100% 0%, rgb(255 219 156 / 0.35), transparent 48%);
+}
+.dark .rb-food-bg::before {
+  opacity: 0.7;
+}
+.dark .rb-food-bg::after {
+  background: radial-gradient(ellipse at 10% 110%, rgb(242 163 58 / 0.12), transparent 56%);
+}
+@keyframes rb-float {
+  to {
+    transform: translate(320px, -320px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rb-food-bg::before {
+    animation: none;
+  }
+}

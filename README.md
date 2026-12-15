@@ -1,0 +1,73 @@
+# ReBite
+
+**Good food deserves another bite.**
+
+ReBite is a personal, mobile-first food diary for takeaway and delivery orders (Wolt, Just Eat, straight from the restaurant). It remembers what you ordered, whether you liked it and what to change next time. It is not a calorie tracker or a public review site.
+
+## What's in the MVP
+
+- **Add a meal in seconds.** Meal, restaurant, star rating and a verdict are all you need. Photo, platform, date and price are optional. Restaurants and dishes you've ordered before are suggested as you type, and if you've had the dish before, your last rating and note show up straight away.
+- **Three verdicts.** *ANOTHER!* (order again), *Maybe*, *Never again*. Picking ANOTHER! plays the full-colour kitchen scene (sip, smash, ANOTHER!); five stars plays the burger bite (DELICIOUS!). Android phones give a short buzz too.
+- **Home.** Quick add, search, "Worth another bite" and your latest orders.
+- **History.** Search across meal names, restaurants and notes, with filters for verdict, rating, restaurant, platform and date. Grouped by month.
+- **Favourites.** Every dish whose latest verdict is ANOTHER!.
+- **Restaurant pages.** All dishes from one place, split into *Order these again*, *Maybe* and *Skip*, with order dates, your notes, and one-tap "Log it again".
+- **Edit and delete** any entry.
+- **Profile.** Light/dark/auto theme, chef reactions on or off, currency, an *Install ReBite* button (or Add to Home Screen steps on iPhone), and *Download my diary* as JSON.
+- **PWA.** Installable on Android and iOS. Your diary is also kept on the device, so the app opens instantly and you can browse it offline.
+
+Reactions respect *Reduce motion*: the animated GIF becomes a still sticker and nothing bounces.
+
+## Stack
+
+React 19, TypeScript, Vite, Tailwind CSS 4, Lucide icons, Supabase (Postgres, Auth, Storage), `vite-plugin-pwa`. Deploys to Vercel.
+
+## Run it
+
+```bash
+npm install
+npm run dev
+npm test        # unit tests (Vitest)
+```
+
+Without Supabase keys the app runs in **demo mode**: no sign-in, and everything is stored in the browser's localStorage. That's enough to try every screen.
+
+## Connect Supabase
+
+1. Create a project at [supabase.com](https://supabase.com).
+2. Run [`supabase/migrations/20261215000000_init.sql`](supabase/migrations/20261215000000_init.sql) in **SQL Editor** (or with the Supabase CLI: `supabase link`, then `supabase db push`). It creates the `meals` table, its Row Level Security policies and a private `meal-photos` bucket.
+3. In **Authentication → URL Configuration**:
+   - set **Site URL** to where the app runs (`http://localhost:5175` for local development, later your Vercel URL),
+   - add the same addresses under **Redirect URLs**, for example `http://localhost:5175/**` and `https://your-app.vercel.app/**`.
+4. Optional, for iPhone home-screen installs: in **Authentication → Emails → Magic link or OTP**, add the code to the message, for example `<p>Or type this code in ReBite: <strong>{{ .Token }}</strong></p>`. An app installed on an iPhone home screen keeps its own storage, apart from Safari, so the link from the email would sign you in to Safari instead. With the code, the sign-in screen's "Got a code instead?" signs you in to the app itself. Supabase only lets you edit email templates after you set up your own SMTP (for example Resend or Brevo, both with free plans).
+5. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from **Project Settings → API**. The new publishable key (`sb_publishable_…`) works too. Restart `npm run dev`.
+
+Sign-in uses an email link or code, so there are no passwords. Every row and photo is tied to its owner by Row Level Security. Photos are shrunk to 1280 px in the browser before upload and served through short-lived signed URLs. Supabase's built-in email service sends only a few emails an hour: fine for a personal diary, but set up your own SMTP in **Authentication → Emails** before inviting others.
+
+## Deploy to Vercel
+
+Import the repo in Vercel (framework preset: Vite), add the two `VITE_SUPABASE_*` environment variables, and deploy. `vercel.json` rewrites every route to `index.html` so deep links work.
+
+## Project layout
+
+```
+design/              source artwork: logo (logo.svg, logo-light.svg), app icon SVGs, chef sticker PNGs (1254 px), animated GIFs, food-doodle background
+scripts/             make-assets.mjs: builds public/ stickers and icons (npm run assets)
+supabase/migrations/ database schema and security policies
+src/lib/             types, Supabase and demo stores, formatting, dish grouping
+src/state/           React providers; contexts.ts holds the contexts and their hooks
+src/components/      layout, bottom nav, cards, chips
+src/screens/         Home, MealForm (add/edit), History, Favourites, Restaurant, Settings, Welcome
+```
+
+The logo is the one on the chef's apron: the word ReBite with a sprout for the dot of the i and a smile underneath. Its letters are Bricolage Grotesque ExtraBold converted to outlines, so the SVGs need no font. In the app it's the `Logo` component, which takes the text colour, so it works in both themes.
+
+After changing anything in `design/`, run `npm run assets` to regenerate `public/stickers` and `public/icons`. The script also strips the loop from each GIF so it plays once and stops on the punchline (for the kitchen scene it drops the last frame, so it holds on the ANOTHER! shout).
+
+The drifting food doodles behind the Home header and the sign-in screen are the `.rb-food-bg` class in `src/index.css`. Add it to any block to reuse them. They stand still when Reduce motion is on.
+
+The chef artwork is AI-generated for this project. Check it before any commercial release; this isn't a legal or trademark clearance.
+
+## Later
+
+Out of scope for the MVP: tags and categories, spending stats, monthly summaries, offline editing, receipt and screenshot import, recommendations, shared diaries, and a "pick something for me" button.
