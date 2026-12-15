@@ -8,6 +8,11 @@
 <p align="center"><strong>Good food deserves another bite.</strong></p>
 
 <p align="center">
+  <img src="docs/another.gif" alt="The ReBite chef sips, smashes the cup and shouts ANOTHER!" width="440">
+</p>
+<p align="center"><sub>What you see when you mark a dish <strong>ANOTHER!</strong></sub></p>
+
+<p align="center">
   <a href="https://rebite-woad.vercel.app"><img alt="Live app" src="https://img.shields.io/badge/live-rebite--woad.vercel.app-C2502E?style=flat-square"></a>
   <a href="https://github.com/tomasz-grzeskowiak/rebite/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tomasz-grzeskowiak/rebite/ci.yml?branch=main&style=flat-square&label=tests"></a>
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white">
@@ -45,6 +50,11 @@ ReBite is a personal, mobile-first food diary for takeaway and delivery orders (
 - **Share into ReBite (Android).** With ReBite installed, share a restaurant from Wolt, Uber Eats or the browser and pick ReBite: a new entry opens with the restaurant, app and link filled in (`/share`, a Web Share Target in the manifest). iPhone doesn't support share targets for web apps; paste the link instead.
 - **Profile.** Light/dark/auto theme, chef reactions on or off, currency, an *Install ReBite* button (or Add to Home Screen steps on iPhone), and *Download my diary* as JSON.
 - **PWA.** Installable on Android and iOS. Your diary is also kept on the device, so the app opens instantly and you can browse it offline.
+
+<p align="center">
+  <img src="docs/delicious.gif" alt="The chef bites a burger: DELICIOUS!" width="300">
+  <br><sub>Five stars gets a <strong>DELICIOUS!</strong></sub>
+</p>
 
 Reactions respect *Reduce motion*: the animated GIF becomes a still sticker and nothing bounces.
 
@@ -96,7 +106,7 @@ For a new deployment address, add it in Supabase under **Authentication → URL 
 
 ```
 design/              source artwork: logo (logo.svg, logo-light.svg), app icon SVGs, chef sticker PNGs (1254 px), animated GIFs, food-doodle background, social-preview.png
-docs/screenshots/    screenshots used in this README
+docs/                README screenshots and looping reaction GIFs (another.gif, delicious.gif)
 scripts/             make-assets.mjs: builds public/ stickers and icons (npm run assets)
 supabase/migrations/ database schema and security policies
 src/lib/             types, Supabase and demo stores, formatting, dish grouping, order links and share parsing
