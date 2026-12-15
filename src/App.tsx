@@ -8,6 +8,7 @@ import { Home } from './screens/Home'
 import { MealForm } from './screens/MealForm'
 import { Restaurant } from './screens/Restaurant'
 import { Settings } from './screens/Settings'
+import { Share } from './screens/Share'
 import { Welcome } from './screens/Welcome'
 import { MealsProvider } from './state/meals'
 import { ReactionProvider } from './state/reactions'
@@ -32,6 +33,7 @@ function Gate() {
         <Route path="add" element={<MealForm />} />
         <Route path="meal/:id" element={<MealForm />} />
         <Route path="restaurant/:name" element={<Restaurant />} />
+        <Route path="share" element={<Share />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </MealsProvider>

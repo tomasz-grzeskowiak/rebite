@@ -16,6 +16,7 @@ interface MealRow {
   verdict: Verdict
   notes: string
   price: number | string | null
+  order_url: string | null
   photo_path: string | null
   created_at: string
 }
@@ -31,6 +32,7 @@ function fromRow(row: MealRow, photoUrl: string | null): Meal {
     verdict: row.verdict,
     notes: row.notes ?? '',
     price: row.price === null ? null : Number(row.price),
+    orderUrl: row.order_url ?? null,
     photoPath: row.photo_path,
     photoUrl,
     createdAt: row.created_at,
@@ -47,6 +49,7 @@ function toRow(input: MealInput) {
     verdict: input.verdict,
     notes: input.notes.trim(),
     price: input.price,
+    order_url: input.orderUrl?.trim() || null,
   }
 }
 
@@ -184,6 +187,7 @@ export class LocalStore implements MealStore {
       verdict: input.verdict,
       notes: input.notes.trim(),
       price: input.price,
+      orderUrl: input.orderUrl?.trim() || null,
       photoPath: photoUrl ? 'local' : null,
       photoUrl,
     }
