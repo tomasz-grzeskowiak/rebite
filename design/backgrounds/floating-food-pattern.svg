@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+<g fill="none" stroke="#d88736" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".22">
+<g transform="translate(32 35) rotate(-13 30 25)"><path d="M4 23 Q7 3 30 3 T56 23 Z M3 30 Q12 24 20 30 T37 30 T57 30 M5 36 H55 Q54 45 45 45 H15 Q6 45 5 36Z"/><path d="M20 14l2 -2m10 3 2 -2m9 4 2 -2"/></g>
+<g transform="translate(205 32) rotate(15 25 25)"><path d="M3 8 Q27 -4 50 8 L25 57 Z M7 16 Q27 5 46 16"/><circle cx="25" cy="24" r="4"/><circle cx="32" cy="36" r="3"/><circle cx="17" cy="33" r="3"/></g>
+<g transform="translate(117 119) rotate(-10 25 25)"><path d="M7 25h42l-6 34H13Z M14 25 10 5h9l5 20 M25 25 25 1h9v24 M36 25 40 8h9l-5 17 M22 40q6 6 12 0"/></g>
+<g transform="translate(35 233) rotate(12 25 25)"><path d="M3 24h52Q51 49 29 49T3 24Z M12 52h34 M21 18q-8-7 0-14 M34 18q-8-7 0-14 M46 18q-8-7 0-14"/></g>
+<g transform="translate(237 222) rotate(-12 20 25)"><path d="M5 15h40l-5 47H10Z M3 15h44 M14 7h23l5 8 M27 7l5-13h12"/></g>
+<path d="M107 48v12m-6-6h12 M270 132v12m-6-6h12 M173 273v12m-6-6h12 M66 156l4 4 M190 87l4 4 M280 192l4 4"/>
+</g></svg>
