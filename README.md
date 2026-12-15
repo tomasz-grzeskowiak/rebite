@@ -1,8 +1,36 @@
-# ReBite
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="design/logo-light.svg">
+    <img src="design/logo.svg" alt="ReBite" width="300">
+  </picture>
+</p>
 
-**Good food deserves another bite.**
+<p align="center"><strong>Good food deserves another bite.</strong></p>
 
-ReBite is a personal, mobile-first food diary for takeaway and delivery orders (Wolt, Just Eat, straight from the restaurant). It remembers what you ordered, whether you liked it and what to change next time. It is not a calorie tracker or a public review site.
+<p align="center">
+  <a href="https://rebite-woad.vercel.app"><img alt="Live app" src="https://img.shields.io/badge/live-rebite--woad.vercel.app-C2502E?style=flat-square"></a>
+  <a href="https://github.com/tomasz-grzeskowiak/rebite/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/tomasz-grzeskowiak/rebite/ci.yml?branch=main&style=flat-square&label=tests"></a>
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white">
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20RLS-3ECF8E?style=flat-square&logo=supabase&logoColor=white">
+  <img alt="PWA" src="https://img.shields.io/badge/PWA-installable-5A0FC8?style=flat-square&logo=pwa&logoColor=white">
+</p>
+
+ReBite is a personal, mobile-first food diary for takeaway and delivery orders (Wolt, Uber Eats, Just Eat, straight from the restaurant). It remembers what you ordered, whether you liked it and what to change next time, and takes you back to the restaurant in one tap. It is not a calorie tracker or a public review site.
+
+**Try it:** open **[rebite-woad.vercel.app](https://rebite-woad.vercel.app)** on your phone, sign in with your email (no password) and add it to your home screen. Every diary is private to its owner.
+
+<p align="center">
+  <img src="docs/screenshots/welcome.png" alt="Sign-in screen with the ReBite chef" width="200">
+  <img src="docs/screenshots/home.png" alt="Home: quick add, worth another bite, recent orders" width="200">
+  <img src="docs/screenshots/restaurant.png" alt="Restaurant page with an Order again on Wolt button" width="200">
+</p>
+<p align="center">
+  <img src="docs/screenshots/add.png" alt="Adding a meal: rating, verdict, note and order link" width="200">
+  <img src="docs/screenshots/history.png" alt="History with search and filters" width="200">
+  <img src="docs/screenshots/home-dark.png" alt="Home in dark mode" width="200">
+</p>
+<p align="center"><sub>Screenshots use invented sample data.</sub></p>
 
 ## What's in the MVP
 
@@ -20,6 +48,14 @@ ReBite is a personal, mobile-first food diary for takeaway and delivery orders (
 
 Reactions respect *Reduce motion*: the animated GIF becomes a still sticker and nothing bounces.
 
+## Privacy
+
+- Sign-in by email link or code, so there are no passwords to leak.
+- Every meal row and photo belongs to one user. Postgres **Row Level Security** policies (see [`supabase/migrations`](supabase/migrations)) let each user read and change only their own rows, and the `anon` role has no access at all.
+- Photos live in a **private** storage bucket under `<user id>/`, are shrunk to 1280 px in the browser before upload, and are shown through signed URLs that expire after 6 hours.
+- The key in `.env.production` is Supabase's publishable key, which is meant to be public. The secret key is never used by the app.
+- *Download my diary* in Profile exports everything as JSON.
+
 ## Stack
 
 React 19, TypeScript, Vite, Tailwind CSS 4, Lucide icons, Supabase (Postgres, Auth, Storage), `vite-plugin-pwa`. Deploys to Vercel.
@@ -30,6 +66,8 @@ React 19, TypeScript, Vite, Tailwind CSS 4, Lucide icons, Supabase (Postgres, Au
 npm install
 npm run dev
 npm test        # unit tests (Vitest)
+npm run lint    # oxlint
+npm run build   # type-check and production build
 ```
 
 Without Supabase keys the app runs in **demo mode**: no sign-in, and everything is stored in the browser's localStorage. That's enough to try every screen.
@@ -57,13 +95,15 @@ For a new deployment address, add it in Supabase under **Authentication → URL 
 ## Project layout
 
 ```
-design/              source artwork: logo (logo.svg, logo-light.svg), app icon SVGs, chef sticker PNGs (1254 px), animated GIFs, food-doodle background
+design/              source artwork: logo (logo.svg, logo-light.svg), app icon SVGs, chef sticker PNGs (1254 px), animated GIFs, food-doodle background, social-preview.png
+docs/screenshots/    screenshots used in this README
 scripts/             make-assets.mjs: builds public/ stickers and icons (npm run assets)
 supabase/migrations/ database schema and security policies
-src/lib/             types, Supabase and demo stores, formatting, dish grouping
+src/lib/             types, Supabase and demo stores, formatting, dish grouping, order links and share parsing
 src/state/           React providers; contexts.ts holds the contexts and their hooks
 src/components/      layout, bottom nav, cards, chips
-src/screens/         Home, MealForm (add/edit), History, Favourites, Restaurant, Settings, Welcome
+src/screens/         Home, MealForm (add/edit), History, Favourites, Restaurant, Settings, Welcome, Share (Android share target)
+.github/workflows/   CI: lint, tests and build on every push
 ```
 
 The logo is the one on the chef's apron: the word ReBite with a sprout for the dot of the i and a smile underneath. Its letters are Bricolage Grotesque ExtraBold converted to outlines, so the SVGs need no font. In the app it's the `Logo` component, which takes the text colour, so it works in both themes.
