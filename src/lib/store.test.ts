@@ -11,6 +11,7 @@ const input = (overrides: Partial<MealInput> = {}): MealInput => ({
   verdict: 'another',
   notes: 'No onions. ',
   price: 129,
+  orderUrl: null,
   ...overrides,
 })
 

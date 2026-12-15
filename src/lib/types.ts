@@ -11,6 +11,8 @@ export interface Meal {
   verdict: Verdict
   notes: string
   price: number | null
+  /** Link to the restaurant on Wolt, Uber Eats etc., for "Order again". */
+  orderUrl: string | null
   photoPath: string | null
   /** Ready-to-show URL for the photo (signed URL or data URL), if any. */
   photoUrl: string | null
@@ -26,6 +28,7 @@ export interface MealInput {
   verdict: Verdict
   notes: string
   price: number | null
+  orderUrl: string | null
   /** A new photo to store, already downscaled. */
   photo?: Blob | null
   /** Drop the stored photo. */

@@ -1,8 +1,9 @@
-import { ChevronLeft, Plus, RotateCcw } from 'lucide-react'
+import { ChevronLeft, ExternalLink, Plus, RotateCcw } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { EmptyState, Stars, VerdictChip } from '../components/ui'
 import { friendlyDate, recentDistinct, relativeDate } from '../lib/format'
 import { dishesAt, type Dish } from '../lib/meals'
+import { linkLabel } from '../lib/share'
 import { STICKERS } from '../lib/stickers'
 import type { Verdict } from '../lib/types'
 import { useMeals } from '../state/contexts'
@@ -49,6 +50,7 @@ export function Restaurant() {
   const orders = dishes.flatMap((d) => d.orders).sort((a, b) => b.orderedOn.localeCompare(a.orderedOn))
   const title = orders[0]?.restaurant ?? name
   const usualPlatform = recentDistinct(orders, (m) => m.platform)[0]
+  const orderLink = orders.find((o) => o.orderUrl)?.orderUrl
   const facts = [
     `${orders.length} order${orders.length === 1 ? '' : 's'}`,
     orders[0] && `last ${relativeDate(orders[0].orderedOn)}`,
@@ -69,6 +71,24 @@ export function Restaurant() {
         <h1 className="font-display text-[32px] font-extrabold leading-tight tracking-tight">{title}</h1>
         {orders.length > 0 && <span className="text-sm text-muted">{facts.join(' · ')}</span>}
       </div>
+
+      {orderLink ? (
+        <a
+          href={orderLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex h-12 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-bold text-bg"
+        >
+          <ExternalLink size={18} strokeWidth={2.4} aria-hidden /> Order again on {linkLabel(orderLink)}
+        </a>
+      ) : (
+        orders.length > 0 && (
+          <p className="rounded-2xl border border-dashed border-line px-4 py-3 text-[13px] leading-relaxed text-muted">
+            Add the restaurant's Wolt or Uber Eats link to an order (or share it to ReBite from the app) and an{' '}
+            <span className="font-semibold text-ink">Order again</span> button will show up here.
+          </p>
+        )
+      )}
 
       {SECTIONS.map(({ verdict, title: sectionTitle }) => {
         const list = dishes.filter((d) => d.verdict === verdict)

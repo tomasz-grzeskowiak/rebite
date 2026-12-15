@@ -1,4 +1,4 @@
-import { Ban, Camera, Check, History as HistoryIcon, Meh, Repeat2, RotateCcw, Star, Trash2, X } from 'lucide-react'
+import { Ban, Camera, Check, ExternalLink, History as HistoryIcon, Meh, Repeat2, RotateCcw, Star, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { restaurantPath } from '../lib/paths'
@@ -6,12 +6,13 @@ import { Stars, VerdictChip } from '../components/ui'
 import { cx } from '../lib/cx'
 import { norm, relativeDate, todayIso } from '../lib/format'
 import { downscaleImage } from '../lib/image'
+import { linkLabel, orderLinkFrom, platformFromUrl } from '../lib/share'
 import { dishesAt, previousOrder } from '../lib/meals'
 import { VERDICTS, type Meal, type MealInput, type Verdict } from '../lib/types'
 import { useMeals } from '../state/contexts'
 import { useReaction } from '../state/contexts'
 
-const BASE_PLATFORMS = ['Wolt', 'Just Eat', 'Direct']
+const BASE_PLATFORMS = ['Wolt', 'Uber Eats', 'Just Eat', 'Direct']
 const VERDICT_ICON = { another: Repeat2, maybe: Meh, never: Ban }
 
 export function MealForm() {
@@ -33,7 +34,18 @@ export function MealForm() {
     )
 
   const from = params.get('from') ? meals.find((m) => m.id === params.get('from')) : undefined
-  return <FormBody key={id ?? 'new'} existing={existing} from={from} restaurant={params.get('restaurant') ?? ''} />
+  return (
+    <FormBody
+      key={id ?? 'new'}
+      existing={existing}
+      from={from}
+      preset={{
+        restaurant: params.get('restaurant') ?? '',
+        platform: params.get('platform'),
+        orderUrl: params.get('orderUrl'),
+      }}
+    />
+  )
 }
 
 function Field({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
@@ -68,7 +80,13 @@ function Chip({ active, onClick, children }: { active?: boolean; onClick: () => 
 
 const inputClass = 'w-full bg-transparent p-0 font-semibold outline-none placeholder:font-normal placeholder:text-muted/70'
 
-function FormBody({ existing, from, restaurant: presetRestaurant }: { existing?: Meal; from?: Meal; restaurant: string }) {
+interface Preset {
+  restaurant: string
+  platform: string | null
+  orderUrl: string | null
+}
+
+function FormBody({ existing, from, preset }: { existing?: Meal; from?: Meal; preset: Preset }) {
   const navigate = useNavigate()
   const location = useLocation()
   const react = useReaction()
@@ -76,8 +94,9 @@ function FormBody({ existing, from, restaurant: presetRestaurant }: { existing?:
   const seed = existing ?? from
 
   const [name, setName] = useState(seed?.name ?? '')
-  const [restaurant, setRestaurant] = useState(seed?.restaurant ?? presetRestaurant)
-  const [platform, setPlatform] = useState<string | null>(seed?.platform ?? null)
+  const [restaurant, setRestaurant] = useState(seed?.restaurant ?? preset.restaurant)
+  const [platform, setPlatform] = useState<string | null>(seed?.platform ?? preset.platform)
+  const [orderUrl, setOrderUrl] = useState(seed?.orderUrl ?? preset.orderUrl ?? '')
   const [otherPlatform, setOtherPlatform] = useState(false)
   const [orderedOn, setOrderedOn] = useState(existing?.orderedOn ?? todayIso())
   const [rating, setRating] = useState(existing?.rating ?? 0)
@@ -142,6 +161,11 @@ function FormBody({ existing, from, restaurant: presetRestaurant }: { existing?:
       setError('The price should be a number, like 129 or 89.50.')
       return
     }
+    const parsedLink = orderUrl.trim() ? orderLinkFrom(orderUrl) : null
+    if (orderUrl.trim() && !parsedLink) {
+      setError('The order link should be a web address, like https://wolt.com/…')
+      return
+    }
     const input: MealInput = {
       name,
       restaurant: known ?? restaurant,
@@ -151,6 +175,7 @@ function FormBody({ existing, from, restaurant: presetRestaurant }: { existing?:
       verdict,
       notes,
       price: parsedPrice,
+      orderUrl: parsedLink,
       photo,
       removePhoto,
     }
@@ -410,10 +435,36 @@ function FormBody({ existing, from, restaurant: presetRestaurant }: { existing?:
               />
             </Field>
           </div>
+          <Field label="Order link (for “Order again”)" className="h-14">
+            <input
+              value={orderUrl}
+              onChange={(e) => {
+                setOrderUrl(e.target.value)
+                const link = orderLinkFrom(e.target.value)
+                const app = link && platformFromUrl(link)
+                if (app && platform === null) setPlatform(app)
+              }}
+              inputMode="url"
+              autoComplete="off"
+              maxLength={500}
+              placeholder="Paste the restaurant's Wolt or Uber Eats link"
+              className={cx(inputClass, 'text-[15px]')}
+            />
+          </Field>
         </div>
 
         {existing && (
           <div className="flex flex-col gap-2 border-t border-line pt-4">
+            {existing.orderUrl && (
+              <a
+                href={existing.orderUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-12 items-center justify-center gap-2 rounded-full bg-accent-soft text-[15px] font-semibold text-accent-ink"
+              >
+                <ExternalLink size={18} aria-hidden /> Order again on {linkLabel(existing.orderUrl)}
+              </a>
+            )}
             <Link
               to={`/add?from=${existing.id}`}
               className="flex h-12 items-center justify-center gap-2 rounded-full border border-line bg-surface text-[15px] font-semibold"

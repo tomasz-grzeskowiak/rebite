@@ -13,6 +13,8 @@ ReBite is a personal, mobile-first food diary for takeaway and delivery orders (
 - **Favourites.** Every dish whose latest verdict is ANOTHER!.
 - **Restaurant pages.** All dishes from one place, split into *Order these again*, *Maybe* and *Skip*, with order dates, your notes, and one-tap "Log it again".
 - **Edit and delete** any entry.
+- **Order again.** Paste the restaurant's Wolt, Uber Eats, Pyszne.pl or Glovo link into an order (a whole shared message works too) and the restaurant page gets an *Order again on Wolt* button that opens the app. There are no public APIs for these apps, so ReBite links to them rather than pulling in menus or offers.
+- **Share into ReBite (Android).** With ReBite installed, share a restaurant from Wolt, Uber Eats or the browser and pick ReBite: a new entry opens with the restaurant, app and link filled in (`/share`, a Web Share Target in the manifest). iPhone doesn't support share targets for web apps; paste the link instead.
 - **Profile.** Light/dark/auto theme, chef reactions on or off, currency, an *Install ReBite* button (or Add to Home Screen steps on iPhone), and *Download my diary* as JSON.
 - **PWA.** Installable on Android and iOS. Your diary is also kept on the device, so the app opens instantly and you can browse it offline.
 
