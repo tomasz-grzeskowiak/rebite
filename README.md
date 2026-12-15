@@ -117,3 +117,7 @@ The chef artwork is AI-generated for this project. Check it before any commercia
 ## Later
 
 Out of scope for the MVP: tags and categories, spending stats, monthly summaries, offline editing, receipt and screenshot import, recommendations, shared diaries, and a "pick something for me" button.
+
+## License
+
+The code is released under the [MIT license](LICENSE). The ReBite name, logo, app icons and chef artwork are not: all rights reserved. See [`design/NOTICE.md`](design/NOTICE.md) for exactly which files that covers.
