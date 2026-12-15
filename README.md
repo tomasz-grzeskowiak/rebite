@@ -46,7 +46,11 @@ Sign-in uses an email link or code, so there are no passwords. Every row and pho
 
 ## Deploy to Vercel
 
-Import the repo in Vercel (framework preset: Vite), add the two `VITE_SUPABASE_*` environment variables, and deploy. `vercel.json` rewrites every route to `index.html` so deep links work.
+Live at **https://rebite-woad.vercel.app**. Vercel builds every push to `main`.
+
+Production builds read the Supabase URL and publishable key from `.env.production`, which is committed: that key is meant to be public, and Row Level Security protects the data. So the Vercel project needs no environment variables. Never put the secret key (`sb_secret_…`) in a `VITE_` variable, because those end up in the browser. `vercel.json` rewrites every route to `index.html` so deep links work.
+
+For a new deployment address, add it in Supabase under **Authentication → URL Configuration** (Site URL and Redirect URLs), or sign-in links won't lead back to it.
 
 ## Project layout
 
