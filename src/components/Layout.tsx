@@ -2,6 +2,7 @@ import { Heart, History, House, Plus, UserRound } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { cx } from '../lib/cx'
+import { useSession } from '../state/contexts'
 
 const items = [
   { to: '/', label: 'Home', icon: House, end: true },
@@ -28,10 +29,24 @@ function Tab({ to, label, icon: Icon, end }: (typeof items)[number]) {
   )
 }
 
+function DemoBar() {
+  const session = useSession()
+  if (session.status !== 'ready' || !session.exitDemo) return null
+  return (
+    <div className="flex items-center justify-between gap-3 bg-ink px-5 pb-1 pt-[max(4px,env(safe-area-inset-top))] text-[13px] text-bg">
+      <span>You're in the demo, with sample meals.</span>
+      <button type="button" onClick={session.exitDemo} className="h-10 shrink-0 font-bold underline underline-offset-4">
+        Leave
+      </button>
+    </div>
+  )
+}
+
 /** Screens with the bottom navigation bar. */
 export function TabLayout() {
   return (
     <div className="mx-auto min-h-dvh max-w-md pb-[calc(104px+env(safe-area-inset-bottom))]">
+      <DemoBar />
       <Outlet />
       <nav
         aria-label="Main"

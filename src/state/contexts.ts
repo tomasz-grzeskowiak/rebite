@@ -12,8 +12,15 @@ export interface SettingsValue {
 
 export type SessionValue =
   | { status: 'loading' }
-  | { status: 'signedOut' }
-  | { status: 'ready'; store: MealStore; email: string | null; signOut: (() => Promise<void>) | null }
+  | { status: 'signedOut'; startDemo: () => void }
+  | {
+      status: 'ready'
+      store: MealStore
+      email: string | null
+      signOut: (() => Promise<void>) | null
+      /** Set only while trying the sample diary without an account. */
+      exitDemo: (() => void) | null
+    }
 
 export interface MealsValue {
   mode: MealStore['mode']
