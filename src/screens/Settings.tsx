@@ -118,7 +118,9 @@ export function Settings() {
           {meals.length} bite{meals.length === 1 ? '' : 's'} logged.{' '}
           {mode === 'cloud'
             ? 'Saved to your private account and synced across your devices.'
-            : 'Demo mode: saved in this browser only. Add Supabase keys to sync across devices.'}
+            : session.status === 'ready' && session.exitDemo
+              ? 'Sample meals, kept in this browser only. They are deleted when you leave the demo.'
+              : 'Demo mode: saved in this browser only. Add Supabase keys to sync across devices.'}
         </p>
         {meals.length > 0 && (
           <button

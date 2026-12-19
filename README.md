@@ -23,7 +23,9 @@
 
 ReBite is a personal, mobile-first food diary for takeaway and delivery orders (Wolt, Uber Eats, Just Eat, straight from the restaurant). It remembers what you ordered, whether you liked it and what to change next time, and takes you back to the restaurant in one tap. It is not a calorie tracker or a public review site.
 
-**Try it:** open **[rebite-woad.vercel.app](https://rebite-woad.vercel.app)** on your phone, sign in with your email (no password) and add it to your home screen. Every diary is private to its owner.
+**Try it: [open the demo](https://rebite-woad.vercel.app/?demo)**. It's the whole app with sample meals, no account needed, and nothing you enter leaves your browser.
+
+For a diary of your own, open [rebite-woad.vercel.app](https://rebite-woad.vercel.app) on your phone, sign in with your email (no password) and add it to your home screen. Every diary is private to its owner.
 
 <p align="center">
   <img src="docs/screenshots/welcome.png" alt="Sign-in screen with the ReBite chef" width="200">
@@ -66,6 +68,14 @@ Reactions respect *Reduce motion*: the animated GIF becomes a still sticker and 
 - The key in `.env.production` is Supabase's publishable key, which is meant to be public. The secret key is never used by the app.
 - *Download my diary* in Profile exports everything as JSON.
 
+## Technical decisions
+
+- **The database enforces privacy, not the app.** The browser talks to Supabase directly, so a check in React could be skipped. Row Level Security can't. [`isolation.test.ts`](supabase/tests/isolation.test.ts) runs the real migrations in Postgres ([PGlite](https://pglite.dev), inside Node) and tries to read, change, delete and plant another user's meals and photos. It uses a small stand-in for Supabase's `auth` and `storage` schemas, so it tests the policies, not the hosted service.
+- **One interface, two stores.** Screens only know `MealStore`. `SupabaseStore` keeps meals in the cloud and `LocalStore` keeps them in the browser, so the demo runs the same screens and keeps working even when the free Supabase project is paused.
+- **Offline means reading.** The last list of meals is kept on the device, so the app opens at once and can be browsed offline. Adding offline would need a queue and a rule for conflicts, which is a lot for a diary with two users.
+- **Links instead of integrations.** The delivery apps have no public API for this, so ReBite keeps a link to the restaurant and accepts shares from Android. [`share.ts`](src/lib/share.ts) works out the restaurant and app from whatever text arrives, and has its own tests.
+- **No passwords.** Email links mean less to store and less to leak. The cost is Supabase's limit of a few emails an hour, which is fine at this size.
+
 ## Stack
 
 React 19, TypeScript, Vite, Tailwind CSS 4, Lucide icons, Supabase (Postgres, Auth, Storage), `vite-plugin-pwa`. Deploys to Vercel.
@@ -75,7 +85,7 @@ React 19, TypeScript, Vite, Tailwind CSS 4, Lucide icons, Supabase (Postgres, Au
 ```bash
 npm install
 npm run dev
-npm test        # unit tests (Vitest)
+npm test        # unit and data isolation tests (Vitest)
 npm run lint    # oxlint
 npm run build   # type-check and production build
 ```
@@ -109,6 +119,7 @@ design/              source artwork: logo (logo.svg, logo-light.svg), app icon S
 docs/                README screenshots and looping reaction GIFs (another.gif, delicious.gif)
 scripts/             make-assets.mjs: builds public/ stickers and icons (npm run assets)
 supabase/migrations/ database schema and security policies
+supabase/tests/      data isolation tests that run the migrations in Postgres
 src/lib/             types, Supabase and demo stores, formatting, dish grouping, order links and share parsing
 src/state/           React providers; contexts.ts holds the contexts and their hooks
 src/components/      layout, bottom nav, cards, chips
@@ -130,7 +141,7 @@ Out of scope for the MVP: tags and categories, spending stats, monthly summaries
 
 ## Author
 
-Tomasz Grześkowiak · [Portfolio](https://tomasz-grzeskowiak.github.io/) ([this project in my portfolio](https://tomasz-grzeskowiak.github.io/#/project/rebite)) · [LinkedIn](https://www.linkedin.com/in/tomasz-grzeskowiak)
+Made by Tomasz Grześkowiak with AI-assisted development. [Portfolio](https://tomasz-grzeskowiak.github.io/) ([this project in my portfolio](https://tomasz-grzeskowiak.github.io/#/project/rebite)) · [LinkedIn](https://www.linkedin.com/in/tomasz-grzeskowiak)
 
 ## License
 

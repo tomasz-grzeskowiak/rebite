@@ -3,7 +3,7 @@ import { Logo } from '../components/Logo'
 import { STICKERS } from '../lib/stickers'
 import { sendMagicLink, verifyEmailCode } from '../lib/auth'
 
-export function Welcome() {
+export function Welcome({ onTryDemo }: { onTryDemo: () => void }) {
   const [email, setEmail] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [error, setError] = useState<string | null>(null)
@@ -128,6 +128,13 @@ export function Welcome() {
             className="h-14 rounded-full bg-accent text-[17px] font-bold text-white shadow-[0_8px_18px_rgba(194,80,46,0.28)] disabled:opacity-60"
           >
             {state === 'sending' ? 'Sending…' : 'Send me a sign-in link'}
+          </button>
+          <button
+            type="button"
+            onClick={onTryDemo}
+            className="h-14 rounded-full border border-line bg-surface text-[17px] font-bold"
+          >
+            Try the demo, no account
           </button>
           <p className="text-center text-[13px] leading-relaxed text-muted">No password. Your diary is private and only you can see it.</p>
         </form>

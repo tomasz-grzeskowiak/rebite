@@ -168,6 +168,15 @@ export class LocalStore implements MealStore {
     }
   }
 
+  /** Replace everything, e.g. with the demo's sample meals. */
+  reset(meals: Meal[]) {
+    this.write(meals)
+  }
+
+  clear() {
+    localStorage.removeItem(DEMO_KEY)
+  }
+
   async list(): Promise<Meal[]> {
     return sortMeals(this.read())
   }

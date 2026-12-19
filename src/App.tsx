@@ -19,9 +19,9 @@ import { SettingsProvider } from './state/settings'
 function Gate() {
   const session = useSession()
   if (session.status === 'loading') return <div className="min-h-dvh" aria-busy="true" />
-  if (session.status === 'signedOut') return <Welcome />
+  if (session.status === 'signedOut') return <Welcome onTryDemo={session.startDemo} />
   return (
-    <MealsProvider store={session.store}>
+    <MealsProvider key={session.store.cacheKey ?? 'local'} store={session.store}>
       <RouteEffects />
       <Routes>
         <Route element={<TabLayout />}>
