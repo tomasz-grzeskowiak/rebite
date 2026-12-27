@@ -1,0 +1,23 @@
+name: Keep database awake
+
+# Supabase pauses free projects after about a week without use. Twice a week this sends
+# one small query without signing in. Postgres has to answer it, and the right answer is
+# "permission denied", so the run also checks that the live diary is closed to strangers.
+# If it fails, the project is paused or something is wrong, and GitHub emails the owner.
+
+on:
+  schedule:
+    - cron: '23 6 * * 1,4'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask the database for a meal without signing in
+        run: bash scripts/ping-database.sh

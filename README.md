@@ -112,19 +112,21 @@ Production builds read the Supabase URL and publishable key from `.env.productio
 
 For a new deployment address, add it in Supabase under **Authentication → URL Configuration** (Site URL and Redirect URLs), or sign-in links won't lead back to it.
 
+Supabase pauses free projects after about a week without use. [`keep-database-awake.yml`](.github/workflows/keep-database-awake.yml) sends the live database one small query every Monday and Thursday to prevent that, and checks that it still refuses visitors who aren't signed in. GitHub switches scheduled workflows off after 60 days without a commit to the repository; turn it back on under **Actions**.
+
 ## Project layout
 
 ```
 design/              source artwork: logo (logo.svg, logo-light.svg), app icon SVGs, chef sticker PNGs (1254 px), animated GIFs, food-doodle background, social-preview.png
 docs/                README screenshots and looping reaction GIFs (another.gif, delicious.gif)
-scripts/             make-assets.mjs: builds public/ stickers and icons (npm run assets)
+scripts/             make-assets.mjs: builds public/ stickers and icons (npm run assets); ping-database.sh: checks the live database
 supabase/migrations/ database schema and security policies
 supabase/tests/      data isolation tests that run the migrations in Postgres
 src/lib/             types, Supabase and demo stores, formatting, dish grouping, order links and share parsing
 src/state/           React providers; contexts.ts holds the contexts and their hooks
 src/components/      layout, bottom nav, cards, chips
 src/screens/         Home, MealForm (add/edit), History, Favourites, Restaurant, Settings, Welcome, Share (Android share target)
-.github/workflows/   CI: lint, tests and build on every push
+.github/workflows/   CI: lint, tests and build on every push; keep the database awake
 ```
 
 The logo is the one on the chef's apron: the word ReBite with a sprout for the dot of the i and a smile underneath. Its letters are Bricolage Grotesque ExtraBold converted to outlines, so the SVGs need no font. In the app it's the `Logo` component, which takes the text colour, so it works in both themes.
