@@ -17,6 +17,8 @@ export type SessionValue =
       status: 'ready'
       store: MealStore
       email: string | null
+      /** False until the user sets a password; null when there is no account (demo). */
+      hasPassword: boolean | null
       signOut: (() => Promise<void>) | null
       /** Set only while trying the sample diary without an account. */
       exitDemo: (() => void) | null

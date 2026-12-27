@@ -25,7 +25,7 @@ ReBite is a personal, mobile-first food diary for takeaway and delivery orders (
 
 **Try it: [open the demo](https://rebite-woad.vercel.app/?demo)**. It's the whole app with sample meals, no account needed, and nothing you enter leaves your browser.
 
-For a diary of your own, open [rebite-woad.vercel.app](https://rebite-woad.vercel.app) on your phone, sign in with your email (no password) and add it to your home screen. Every diary is private to its owner.
+For a diary of your own, open [rebite-woad.vercel.app](https://rebite-woad.vercel.app) on your phone, get a sign-in link by email, set a password under Profile and add the app to your home screen. Every diary is private to its owner.
 
 <p align="center">
   <img src="docs/screenshots/welcome.png" alt="Sign-in screen with the ReBite chef" width="200">
@@ -62,7 +62,7 @@ Reactions respect *Reduce motion*: the animated GIF becomes a still sticker and 
 
 ## Privacy
 
-- Sign-in by email link or code, so there are no passwords to leak.
+- Accounts start with a link sent by email. A password is optional and handled by Supabase Auth, which stores only a hash.
 - Every meal row and photo belongs to one user. Postgres **Row Level Security** policies (see [`supabase/migrations`](supabase/migrations)) let each user read and change only their own rows, and the `anon` role has no access at all.
 - Photos live in a **private** storage bucket under `<user id>/`, are shrunk to 1280 px in the browser before upload, and are shown through signed URLs that expire after 6 hours.
 - The key in `.env.production` is Supabase's publishable key, which is meant to be public. The secret key is never used by the app.
@@ -74,7 +74,7 @@ Reactions respect *Reduce motion*: the animated GIF becomes a still sticker and 
 - **One interface, two stores.** Screens only know `MealStore`. `SupabaseStore` keeps meals in the cloud and `LocalStore` keeps them in the browser, so the demo runs the same screens and keeps working even when the free Supabase project is paused.
 - **Offline means reading.** The last list of meals is kept on the device, so the app opens at once and can be browsed offline. Adding offline would need a queue and a rule for conflicts, which is a lot for a diary with two users.
 - **Links instead of integrations.** The delivery apps have no public API for this, so ReBite keeps a link to the restaurant and accepts shares from Android. [`share.ts`](src/lib/share.ts) works out the restaurant and app from whatever text arrives, and has its own tests.
-- **No passwords.** Email links mean less to store and less to leak. The cost is Supabase's limit of a few emails an hour, which is fine at this size.
+- **Email link first, password second.** The first version had only email links. Then a real user got stuck: the link signed in the phone's browser, while the app on the home screen has its own storage and stayed signed out. Now the link creates the account and a password works everywhere, without using up Supabase's few emails an hour.
 
 ## Stack
 
@@ -102,7 +102,7 @@ Without Supabase keys the app runs in **demo mode**: no sign-in, and everything 
 4. Optional, for iPhone home-screen installs: in **Authentication → Emails → Magic link or OTP**, add the code to the message, for example `<p>Or type this code in ReBite: <strong>{{ .Token }}</strong></p>`. An app installed on an iPhone home screen keeps its own storage, apart from Safari, so the link from the email would sign you in to Safari instead. With the code, the sign-in screen's "Got a code instead?" signs you in to the app itself. Supabase only lets you edit email templates after you set up your own SMTP (for example Resend or Brevo, both with free plans).
 5. Copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` from **Project Settings → API**. The new publishable key (`sb_publishable_…`) works too. Restart `npm run dev`.
 
-Sign-in uses an email link or code, so there are no passwords. Every row and photo is tied to its owner by Row Level Security. Photos are shrunk to 1280 px in the browser before upload and served through short-lived signed URLs. Supabase's built-in email service sends only a few emails an hour: fine for a personal diary, but set up your own SMTP in **Authentication → Emails** before inviting others.
+New accounts start with an email link or code; after that people can set a password in Profile and sign in with it. Every row and photo is tied to its owner by Row Level Security. Photos are shrunk to 1280 px in the browser before upload and served through short-lived signed URLs. Supabase's built-in email service sends only a few emails an hour: fine for a personal diary, but set up your own SMTP in **Authentication → Emails** before inviting others.
 
 ## Deploy to Vercel
 

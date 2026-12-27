@@ -1,15 +1,20 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Logo } from '../components/Logo'
 import { STICKERS } from '../lib/stickers'
-import { sendMagicLink, verifyEmailCode } from '../lib/auth'
+import { authMessage, sendMagicLink, signInWithPassword, verifyEmailCode } from '../lib/auth'
+
+const fieldClass =
+  'flex h-16 flex-col justify-center gap-0.5 rounded-2xl border border-line bg-surface px-4 focus-within:border-accent'
 
 export function Welcome({ onTryDemo }: { onTryDemo: () => void }) {
   const [email, setEmail] = useState('')
-  const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
+  const [state, setState] = useState<'idle' | 'signing-in' | 'sending' | 'sent'>('idle')
+  const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [code, setCode] = useState('')
   const [verifying, setVerifying] = useState(false)
   const [showCode, setShowCode] = useState(false)
+  const emailInput = useRef<HTMLInputElement>(null)
 
   const checkCode = async (e: FormEvent) => {
     e.preventDefault()
@@ -19,27 +24,41 @@ export function Welcome({ onTryDemo }: { onTryDemo: () => void }) {
       await verifyEmailCode(email.trim(), code.trim())
       // Signed in: the session listener swaps this screen for the diary.
     } catch (err) {
-      setError(err instanceof Error ? err.message : "That code didn't work. Try again.")
+      setError(authMessage(err, "That code didn't work. Try again."))
       setVerifying(false)
     }
   }
 
-  const submit = async (e: FormEvent) => {
+  const signIn = async (e: FormEvent) => {
     e.preventDefault()
+    setState('signing-in')
+    setError(null)
+    try {
+      await signInWithPassword(email.trim(), password)
+      // Signed in: the session listener swaps this screen for the diary.
+    } catch (err) {
+      setError(authMessage(err, 'Could not sign you in. Try again.'))
+      setState('idle')
+    }
+  }
+
+  const sendLink = async () => {
+    // The link needs only the email, so check that field alone and leave the password out of it.
+    if (!emailInput.current?.reportValidity()) return
     setState('sending')
     setError(null)
     try {
       await sendMagicLink(email.trim())
       setState('sent')
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not send the link. Try again.')
+      setError(authMessage(err, 'Could not send the link. Try again.'))
       setState('idle')
     }
   }
 
   return (
     <main className="rb-food-bg mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-[max(32px,env(safe-area-inset-bottom))] pt-[max(40px,env(safe-area-inset-top))]">
-      <img src={STICKERS.welcome} alt="The ReBite chef waving: Welcome!" className="mx-auto size-[min(300px,70vw)] object-contain" />
+      <img src={STICKERS.welcome} alt="The ReBite chef waving: Welcome!" className="mx-auto size-[min(240px,56vw)] object-contain" />
       <div className="mt-5 flex flex-col gap-2 text-center">
         <h1>
           <Logo className="mx-auto h-[72px] w-auto text-[#4A2418] dark:text-[#FBF5EC]" />
@@ -56,7 +75,10 @@ export function Welcome({ onTryDemo }: { onTryDemo: () => void }) {
             Check your inbox
           </p>
           <p className="text-[15px] text-muted">
-            We sent a sign-in link to <strong className="text-ink">{email}</strong>. Open it in this browser.
+            We sent a sign-in link to <strong className="text-ink">{email}</strong>. It signs in the browser it opens in.
+          </p>
+          <p className="text-[13px] leading-relaxed text-muted">
+            Using ReBite from your home screen? Open the link, set a password under <strong className="text-ink">Profile</strong> there, then sign in here with it.
           </p>
           {!showCode ? (
             <button type="button" onClick={() => setShowCode(true)} className="py-1 text-sm font-semibold text-accent-ink">
@@ -104,17 +126,29 @@ export function Welcome({ onTryDemo }: { onTryDemo: () => void }) {
           </button>
         </form>
       ) : (
-        <form onSubmit={submit} className="mt-auto flex flex-col gap-3 pt-8">
-          <label className="flex h-16 flex-col justify-center gap-0.5 rounded-2xl border border-line bg-surface px-4 focus-within:border-accent">
+        <form onSubmit={signIn} className="mt-auto flex flex-col gap-3 pt-6">
+          <label className={fieldClass}>
             <span className="text-[11px] font-semibold text-muted">Email</span>
             <input
+              ref={emailInput}
               type="email"
               required
-              autoComplete="email"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="you@example.com"
               className="w-full bg-transparent text-[17px] outline-none placeholder:text-muted/70"
+            />
+          </label>
+          <label className={fieldClass}>
+            <span className="text-[11px] font-semibold text-muted">Password</span>
+            <input
+              type="password"
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full bg-transparent text-[17px] outline-none"
             />
           </label>
           {error && (
@@ -124,19 +158,23 @@ export function Welcome({ onTryDemo }: { onTryDemo: () => void }) {
           )}
           <button
             type="submit"
-            disabled={state === 'sending'}
+            disabled={state !== 'idle'}
             className="h-14 rounded-full bg-accent text-[17px] font-bold text-white shadow-[0_8px_18px_rgba(194,80,46,0.28)] disabled:opacity-60"
           >
-            {state === 'sending' ? 'Sending…' : 'Send me a sign-in link'}
+            {state === 'signing-in' ? 'Signing in…' : 'Sign in'}
           </button>
+          <p className="mt-1 text-center text-[13px] text-muted">New here, or no password yet?</p>
           <button
             type="button"
-            onClick={onTryDemo}
-            className="h-14 rounded-full border border-line bg-surface text-[17px] font-bold"
+            onClick={() => void sendLink()}
+            disabled={state !== 'idle'}
+            className="h-12 rounded-full border border-line bg-surface text-[15px] font-bold disabled:opacity-60"
           >
+            {state === 'sending' ? 'Sending…' : 'Email me a sign-in link'}
+          </button>
+          <button type="button" onClick={onTryDemo} className="h-11 text-[15px] font-semibold text-accent-ink">
             Try the demo, no account
           </button>
-          <p className="text-center text-[13px] leading-relaxed text-muted">No password. Your diary is private and only you can see it.</p>
         </form>
       )}
     </main>

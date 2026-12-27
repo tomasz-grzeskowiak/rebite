@@ -35,18 +35,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const userId = session?.user.id
   const resolved = session !== undefined
   const email = session?.user.email ?? null
+  const hasPassword = session?.user.user_metadata?.password_set === true
   // Keyed on the user, not the session object, so token refreshes don't rebuild the store.
+  const cloudStore = useMemo(() => (supabase && userId ? new SupabaseStore(supabase, userId) : null), [userId])
   const value = useMemo<SessionValue>(() => {
-    if (!supabase) return { status: 'ready', store: new LocalStore(), email: null, signOut: null, exitDemo: null }
+    if (!supabase) return { status: 'ready', store: new LocalStore(), email: null, hasPassword: null, signOut: null, exitDemo: null }
     if (!resolved) return { status: 'loading' }
     // A real account always wins over the demo.
-    if (userId) {
+    if (cloudStore) {
       const db = supabase
-      const store = new SupabaseStore(db, userId)
+      const store = cloudStore
       return {
         status: 'ready',
         store,
         email,
+        hasPassword,
         signOut: async () => {
           clearMealCache(store.cacheKey)
           closeDemo()
@@ -61,6 +64,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         status: 'ready',
         store: new LocalStore(),
         email: null,
+        hasPassword: null,
         signOut: null,
         exitDemo: () => {
           closeDemo()
@@ -74,7 +78,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         setDemo(true)
       },
     }
-  }, [resolved, userId, email, demo])
+  }, [resolved, cloudStore, email, hasPassword, demo])
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>
 }

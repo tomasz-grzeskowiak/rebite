@@ -1,4 +1,4 @@
-import { Plus, Search } from 'lucide-react'
+import { KeyRound, Plus, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Page } from '../components/Layout'
 import { FavouriteTile, MealRow } from '../components/MealCards'
@@ -6,10 +6,11 @@ import { EmptyState, ErrorNote, SectionTitle } from '../components/ui'
 import { greeting } from '../lib/format'
 import { latestPerDish } from '../lib/meals'
 import { STICKERS } from '../lib/stickers'
-import { useMeals } from '../state/contexts'
+import { useMeals, useSession } from '../state/contexts'
 
 export function Home() {
   const { meals, loading, error } = useMeals()
+  const session = useSession()
   const favourites = latestPerDish(meals)
     .filter((m) => m.verdict === 'another')
     .slice(0, 8)
@@ -47,6 +48,16 @@ export function Home() {
           </span>
         </Link>
       </div>
+
+      {session.status === 'ready' && session.hasPassword === false && (
+        <Link to="/settings" className="flex items-center gap-3 rounded-[20px] bg-surface p-4 shadow-card">
+          <KeyRound size={22} className="shrink-0 text-accent-ink" aria-hidden />
+          <span className="flex flex-col gap-0.5">
+            <span className="text-[15px] font-semibold">Set a password</span>
+            <span className="text-[13px] text-muted">So you can sign in to the app on your home screen too.</span>
+          </span>
+        </Link>
+      )}
 
       {error && <ErrorNote>Couldn't load your meals: {error}</ErrorNote>}
 

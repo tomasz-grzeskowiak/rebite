@@ -1,7 +1,8 @@
 import { Download, Share, Smartphone } from 'lucide-react'
-import { useSyncExternalStore, type ReactNode } from 'react'
+import { useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
 import { Page } from '../components/Layout'
 import { Logo } from '../components/Logo'
+import { authMessage, MIN_PASSWORD, setPassword } from '../lib/auth'
 import { cx } from '../lib/cx'
 import { downloadDiary } from '../lib/export'
 import { canPromptInstall, isIos, isStandalone, promptInstall, subscribeInstall } from '../lib/install'
@@ -48,6 +49,78 @@ function InstallCard() {
         <strong>Add to Home Screen</strong>.
       </p>
     </div>
+  )
+}
+
+function PasswordForm({ email, hasPassword }: { email: string; hasPassword: boolean }) {
+  const [open, setOpen] = useState(!hasPassword)
+  const [value, setValue] = useState('')
+  const [state, setState] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [error, setError] = useState<string | null>(null)
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault()
+    if (value.length < MIN_PASSWORD) {
+      setError(`Use at least ${MIN_PASSWORD} characters.`)
+      return
+    }
+    setState('saving')
+    setError(null)
+    try {
+      await setPassword(value)
+      setValue('')
+      setOpen(false)
+      setState('saved')
+    } catch (err) {
+      setError(authMessage(err, 'Could not save the password. Try again.'))
+      setState('idle')
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card">
+      <h2 className="font-display text-lg font-bold">{hasPassword ? 'Password' : 'Set a password'}</h2>
+      <p role="status" className="text-sm text-muted">
+        {state === 'saved'
+          ? 'Password saved. Use it with your email to sign in on any device, including the app on your home screen.'
+          : hasPassword
+            ? 'Use it with your email to sign in on any device.'
+            : 'Then you can sign in without waiting for an email, also in the app on your home screen.'}
+      </p>
+      {open ? (
+        <form onSubmit={save} className="flex flex-col gap-3">
+          {/* Lets password managers save the password under the right account. */}
+          <input type="email" autoComplete="username" value={email} readOnly hidden />
+          <input
+            type="password"
+            autoComplete="new-password"
+            required
+            minLength={MIN_PASSWORD}
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            aria-label="New password"
+            placeholder={`New password, at least ${MIN_PASSWORD} characters`}
+            className="h-12 rounded-2xl border border-line bg-bg px-4 text-[16px] outline-none placeholder:text-[14px] placeholder:text-muted/70 focus:border-accent"
+          />
+          {error && (
+            <p role="alert" className="text-sm text-accent-ink">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={state === 'saving'}
+            className="h-12 rounded-full bg-accent text-[15px] font-bold text-white disabled:opacity-60"
+          >
+            {state === 'saving' ? 'Saving…' : 'Save password'}
+          </button>
+        </form>
+      ) : (
+        <button type="button" onClick={() => setOpen(true)} className="h-12 rounded-full border border-line text-[15px] font-semibold">
+          Change password
+        </button>
+      )}
+    </section>
   )
 }
 
@@ -111,6 +184,10 @@ export function Settings() {
           </select>
         </Row>
       </section>
+
+      {session.status === 'ready' && session.email && session.hasPassword !== null && (
+        <PasswordForm email={session.email} hasPassword={session.hasPassword} />
+      )}
 
       <section className="flex flex-col gap-3 rounded-[20px] bg-surface p-4 shadow-card">
         <h2 className="font-display text-lg font-bold">Your diary</h2>
