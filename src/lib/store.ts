@@ -12,7 +12,8 @@ interface MealRow {
   restaurant: string
   platform: string | null
   ordered_on: string
-  rating: number
+  /** 1-10. The table's older `rating` column (1-5) is kept in step by the database. */
+  score: number
   verdict: Verdict
   notes: string
   price: number | string | null
@@ -28,7 +29,7 @@ function fromRow(row: MealRow, photoUrl: string | null): Meal {
     restaurant: row.restaurant,
     platform: row.platform,
     orderedOn: row.ordered_on,
-    rating: row.rating,
+    rating: row.score,
     verdict: row.verdict,
     notes: row.notes ?? '',
     price: row.price === null ? null : Number(row.price),
@@ -45,7 +46,7 @@ function toRow(input: MealInput) {
     restaurant: input.restaurant.trim(),
     platform: input.platform?.trim() || null,
     ordered_on: input.orderedOn,
-    rating: input.rating,
+    score: input.rating,
     verdict: input.verdict,
     notes: input.notes.trim(),
     price: input.price,
@@ -144,7 +145,7 @@ export class SupabaseStore implements MealStore {
   }
 }
 
-const DEMO_KEY = 'rebite.demo.meals.v1'
+const DEMO_KEY = 'rebite.demo.meals.v2'
 
 /** Demo mode: meals live in this browser's localStorage only. */
 export class LocalStore implements MealStore {

@@ -41,8 +41,8 @@ For a diary of your own, open [rebite-woad.vercel.app](https://rebite-woad.verce
 
 ## What's in the MVP
 
-- **Add a meal in seconds.** Meal, restaurant, star rating and a verdict are all you need. Photo, platform, date and price are optional. Restaurants and dishes you've ordered before are suggested as you type, and if you've had the dish before, your last rating and note show up straight away.
-- **Three verdicts.** *ANOTHER!* (order again), *Maybe*, *Never again*. Picking ANOTHER! plays the full-colour kitchen scene (sip, smash, ANOTHER!); five stars plays the burger bite (DELICIOUS!). Android phones give a short buzz too.
+- **Add a meal in seconds.** Meal, restaurant, a score from 1 to 10 and a verdict are all you need. Photo, platform, date and price are optional. Restaurants and dishes you've ordered before are suggested as you type, and if you've had the dish before, your last rating and note show up straight away.
+- **Three verdicts.** *ANOTHER!* (order again), *Maybe*, *Never again*. Picking ANOTHER! plays the full-colour kitchen scene (sip, smash, ANOTHER!); ten stars plays the burger bite (DELICIOUS!). Android phones give a short buzz too.
 - **Home.** Quick add, search, "Worth another bite" and your latest orders.
 - **History.** Search across meal names, restaurants and notes, with filters for verdict, rating, restaurant, platform and date. Grouped by month.
 - **Favourites.** Every dish whose latest verdict is ANOTHER!.
@@ -55,7 +55,7 @@ For a diary of your own, open [rebite-woad.vercel.app](https://rebite-woad.verce
 
 <p align="center">
   <img src="docs/delicious.gif" alt="The chef bites a burger: DELICIOUS!" width="300">
-  <br><sub>Five stars gets a <strong>DELICIOUS!</strong></sub>
+  <br><sub>Ten stars gets a <strong>DELICIOUS!</strong></sub>
 </p>
 
 Reactions respect *Reduce motion*: the animated GIF becomes a still sticker and nothing bounces.
@@ -72,6 +72,7 @@ Reactions respect *Reduce motion*: the animated GIF becomes a still sticker and 
 
 - **The database enforces privacy, not the app.** The browser talks to Supabase directly, so a check in React could be skipped. Row Level Security can't. [`isolation.test.ts`](supabase/tests/isolation.test.ts) runs the real migrations in Postgres ([PGlite](https://pglite.dev), inside Node) and tries to read, change, delete and plant another user's meals and photos. It uses a small stand-in for Supabase's `auth` and `storage` schemas, so it tests the policies, not the hosted service.
 - **One interface, two stores.** Screens only know `MealStore`. `SupabaseStore` keeps meals in the cloud and `LocalStore` keeps them in the browser, so the demo runs the same screens and keeps working even when the free Supabase project is paused.
+- **Schema changes that old copies survive.** An installed app can be a version behind. When stars went from 1–5 to 1–10, the scores got a new column and a trigger keeps the old one in step, so an old copy neither breaks nor saves a 5 that means 5 out of 10.
 - **Offline means reading.** The last list of meals is kept on the device, so the app opens at once and can be browsed offline. Adding offline would need a queue and a rule for conflicts, which is a lot for a diary with two users.
 - **Links instead of integrations.** The delivery apps have no public API for this, so ReBite keeps a link to the restaurant and accepts shares from Android. [`share.ts`](src/lib/share.ts) works out the restaurant and app from whatever text arrives, and has its own tests.
 - **Email link first, password second.** The first version had only email links. Then a real user got stuck: the link signed in the phone's browser, while the app on the home screen has its own storage and stayed signed out. Now the link creates the account and a password works everywhere, without using up Supabase's few emails an hour.
@@ -121,7 +122,7 @@ design/              source artwork: logo (logo.svg, logo-light.svg), app icon S
 docs/                README screenshots and looping reaction GIFs (another.gif, delicious.gif)
 scripts/             make-assets.mjs: builds public/ stickers and icons (npm run assets); ping-database.sh: checks the live database
 supabase/migrations/ database schema and security policies
-supabase/tests/      data isolation tests that run the migrations in Postgres
+supabase/tests/      data isolation and migration tests, run in Postgres
 src/lib/             types, Supabase and demo stores, formatting, dish grouping, order links and share parsing
 src/state/           React providers; contexts.ts holds the contexts and their hooks
 src/components/      layout, bottom nav, cards, chips

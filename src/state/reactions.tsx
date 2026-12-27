@@ -16,7 +16,7 @@ interface Reaction {
 const DURATION: Record<ReactionKind, number> = { another: 2600, good: 2400, maybe: 1800, never: 1800, saved: 1600 }
 
 const TOASTS: Record<Exclude<ReactionKind, 'another'>, { title: string; text: string }> = {
-  good: { title: 'Five stars!', text: 'Sounds like a keeper.' },
+  good: { title: 'Ten out of ten!', text: 'Sounds like a keeper.' },
   maybe: { title: 'Hmm… a maybe.', text: 'Add a note so future you knows why.' },
   never: { title: 'Never again. Noted.', text: "We'll flag it next time you open this restaurant." },
   saved: { title: 'Bite saved', text: '' },

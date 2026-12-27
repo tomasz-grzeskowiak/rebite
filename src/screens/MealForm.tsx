@@ -8,7 +8,7 @@ import { norm, relativeDate, todayIso } from '../lib/format'
 import { downscaleImage } from '../lib/image'
 import { linkLabel, orderLinkFrom, platformFromUrl } from '../lib/share'
 import { dishesAt, previousOrder } from '../lib/meals'
-import { VERDICTS, type Meal, type MealInput, type Verdict } from '../lib/types'
+import { MAX_RATING, VERDICTS, type Meal, type MealInput, type Verdict } from '../lib/types'
 import { useMeals } from '../state/contexts'
 import { useReaction } from '../state/contexts'
 
@@ -130,7 +130,7 @@ function FormBody({ existing, from, preset }: { existing?: Meal; from?: Meal; pr
   ) as string[]
 
   const pickRating = (n: number) => {
-    if (n === 5 && rating !== 5) react('good')
+    if (n === MAX_RATING && rating !== MAX_RATING) react('good')
     setRating(n)
   }
 
@@ -309,22 +309,33 @@ function FormBody({ existing, from, preset }: { existing?: Meal; from?: Meal; pr
           </div>
         )}
 
-        <div className="flex items-center justify-between">
-          <span className="text-sm font-semibold" id="rating-label">
-            How was it?
-          </span>
-          <div className="flex" role="group" aria-labelledby="rating-label">
-            {[1, 2, 3, 4, 5].map((n) => (
+        <div className="flex flex-col gap-0.5">
+          <div className="flex items-baseline justify-between">
+            <span className="text-sm font-semibold" id="rating-label">
+              How was it?
+            </span>
+            <span className="text-sm text-muted">
+              {rating ? (
+                <>
+                  <span className="font-display text-xl font-extrabold text-ink">{rating}</span>/{MAX_RATING}
+                </>
+              ) : (
+                `1 to ${MAX_RATING}`
+              )}
+            </span>
+          </div>
+          <div className="-mx-1 grid grid-cols-10" role="group" aria-labelledby="rating-label">
+            {Array.from({ length: MAX_RATING }, (_, i) => i + 1).map((n) => (
               <button
                 key={n}
                 type="button"
                 onClick={() => pickRating(n)}
                 aria-label={`${n} star${n > 1 ? 's' : ''}`}
                 aria-pressed={rating === n}
-                className="flex size-11 items-center justify-center"
+                className="flex h-11 items-center justify-center"
               >
                 <Star
-                  size={30}
+                  size={27}
                   strokeWidth={1.8}
                   aria-hidden
                   className={n <= rating ? 'fill-star text-star' : 'text-line'}

@@ -1,5 +1,7 @@
 export type Verdict = 'another' | 'maybe' | 'never'
 
+export const MAX_RATING = 10
+
 export interface Meal {
   id: string
   name: string
@@ -7,6 +9,7 @@ export interface Meal {
   platform: string | null
   /** Local calendar date, YYYY-MM-DD. */
   orderedOn: string
+  /** 1 to MAX_RATING. */
   rating: number
   verdict: Verdict
   notes: string

@@ -80,7 +80,7 @@ export function History() {
       (m) =>
         (!q || [m.name, m.restaurant, m.notes].some((f) => norm(f).includes(q))) &&
         (verdict === 'all' || m.verdict === verdict) &&
-        (!topRated || m.rating >= 4) &&
+        (!topRated || m.rating >= 8) &&
         (restaurant === 'all' || norm(m.restaurant) === norm(restaurant)) &&
         (platform === 'all' || norm(m.platform ?? '') === norm(platform)) &&
         daysAgo(m.orderedOn) <= maxDays,
@@ -145,7 +145,7 @@ export function History() {
           Never again
         </ToggleChip>
         <ToggleChip active={topRated} onClick={() => setTopRated(!topRated)}>
-          4★ and up
+          8★ and up
         </ToggleChip>
         <SelectChip
           label="Restaurant"

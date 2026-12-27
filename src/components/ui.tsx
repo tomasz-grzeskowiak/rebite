@@ -1,7 +1,7 @@
 import { Utensils } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cx } from '../lib/cx'
-import type { Meal, Verdict } from '../lib/types'
+import { MAX_RATING, type Meal, type Verdict } from '../lib/types'
 
 export function VerdictChip({ verdict, size = 'sm' }: { verdict: Verdict; size?: 'sm' | 'md' }) {
   const pad = size === 'sm' ? 'h-6 px-2.5' : 'h-8 px-3'
@@ -31,11 +31,11 @@ export function VerdictChip({ verdict, size = 'sm' }: { verdict: Verdict; size?:
   )
 }
 
+/** A saved score, like "★ 8/10". Ten separate stars would be too wide and too hard to count in a list. */
 export function Stars({ rating, className }: { rating: number; className?: string }) {
   return (
-    <span className={cx('tracking-[1px] text-star-ink', className)} role="img" aria-label={`${rating} of 5 stars`}>
-      {'★'.repeat(rating)}
-      <span className="opacity-30">{'★'.repeat(5 - rating)}</span>
+    <span className={cx('whitespace-nowrap text-star-ink', className)} role="img" aria-label={`${rating} of ${MAX_RATING} stars`}>
+      ★ <span className="font-bold">{rating}</span>/{MAX_RATING}
     </span>
   )
 }
